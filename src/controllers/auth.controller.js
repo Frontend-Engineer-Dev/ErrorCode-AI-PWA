@@ -13,7 +13,6 @@ import { matchedData } from "express-validator";
 
 export const createUserAccount = catchAsync(async (req, res, next) => {
   const { username, email, password } = matchedData(req);
-  console.log(username);
 
   // Check if email already exists
   const existingEmail = await Account.findOne({ email });
@@ -37,6 +36,7 @@ export const createUserAccount = catchAsync(async (req, res, next) => {
     email,
     password: hashedPassword,
   });
+  // Sending : Onboarding email + Validation Res
 
   // Send response
   res.status(201).json({
