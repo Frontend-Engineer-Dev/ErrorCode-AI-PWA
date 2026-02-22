@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-// import mongoSanitizer from "mongo-sanitizer";
+import { engine } from "express-handlebars";
 import rateLimit from "express-rate-limit";
 import cookieParser from "cookie-parser";
 import { config } from "dotenv";
@@ -23,6 +23,8 @@ import authRoutes from "./src/routers/auth.route.js";
 
 // Security Middleware
 app.use(helmet()); // Set security headers
+app.engine("hbs", engine({ extname: ".hbs" }));
+app.set("view engine", "hbs"); // View engine - HBS
 app.use(
   cors({
     origin: process.env.FRONTEND_URL || "http://localhost:3000",

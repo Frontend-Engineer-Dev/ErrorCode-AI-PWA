@@ -5,6 +5,7 @@ import Account from "../models/user.model.js";
 import generateToken from "../utils/generateToken.js";
 import cookieOptions from "../utils/cookieOptions.js";
 import { matchedData } from "express-validator";
+import sendEmail from "../services/email.services.js";
 
 //  @route      POST /api/auth/user/signup
 //  @controller createUserAccount
@@ -30,22 +31,32 @@ export const createUserAccount = catchAsync(async (req, res, next) => {
   const salt = await bcrypt.genSalt(12);
   const hashedPassword = await bcrypt.hash(password, salt);
 
+  // Sending : Onboarding email + Validation Res
+  const messageId = await sendEmail(
+    { username, password, email },
+    "http://localhost:5173/login",
+  );
+  console.log(messageId);
+  if (!messageId) {
+    new AppError("Failed to sent a email!", 500);
+  }
+
   // Create user
   const user = await Account.create({
     username,
     email,
     password: hashedPassword,
   });
-  // Sending : Onboarding email + Validation Res
 
   // Send response
   res.status(201).json({
     success: true,
-    message: "Account created",
+    message: "Account created and email sent.",
     data: {
       user: {
         username: user.username,
         email: user.email,
+        onboardingId: messageId,
       },
     },
   });

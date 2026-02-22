@@ -27,7 +27,7 @@ const router = Router();
  * @access  Public
  */
 router.post(
-  "/signup",
+  "/create-account",
   emailSignupRules,
   validate,
   authController.createUserAccount,
