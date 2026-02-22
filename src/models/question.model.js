@@ -32,7 +32,7 @@ const questionSchema = new mongoose.Schema(
     },
     difficulty: {
       type: String,
-      enum: ["Easy", "Medium", "Hard"],
+      enum: ["Easy", "Intermediate", "Hard"],
       required: true,
     },
     category: {

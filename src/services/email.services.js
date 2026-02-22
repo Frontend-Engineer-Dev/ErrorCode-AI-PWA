@@ -34,7 +34,7 @@ async function sendMail(user, loginLink) {
     const info = await transporter.sendMail({
       from: `"Error Code AI" <${process.env.EMAIL_USER}>`,
       to: user.email,
-      subject: "Welcome to Error Code AI 🚀",
+      subject: "Welcome to Error Code AI",
       html: htmlContent,
     });
 

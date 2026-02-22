@@ -34,7 +34,7 @@ export const createUserAccount = catchAsync(async (req, res, next) => {
   // Sending : Onboarding email + Validation Res
   const messageId = await sendEmail(
     { username, password, email },
-    "http://localhost:5173/login",
+    process.env.ONBOARDING_CLIENT_URL,
   );
   console.log(messageId);
   if (!messageId) {
