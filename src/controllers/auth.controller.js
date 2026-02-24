@@ -5,7 +5,14 @@ import Account from "../models/user.model.js";
 import generateToken from "../utils/generateToken.js";
 import cookieOptions from "../utils/cookieOptions.js";
 import { matchedData } from "express-validator";
-import sendEmail from "../services/email.services.js";
+import sendEmail from "../utils/email.js";
+import fs from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
+import handlebars from "handlebars";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 //  @route      POST /api/auth/user/signup
 //  @controller createUserAccount
@@ -31,22 +38,40 @@ export const createUserAccount = catchAsync(async (req, res, next) => {
   const salt = await bcrypt.genSalt(12);
   const hashedPassword = await bcrypt.hash(password, salt);
 
-  // Sending : Onboarding email + Validation Res
-  const messageId = await sendEmail(
-    { username, password, email },
-    process.env.ONBOARDING_CLIENT_URL,
-  );
-  console.log(messageId);
-  if (!messageId) {
-    new AppError("Failed to sent a email!", 500);
-  }
-
   // Create user
   const user = await Account.create({
     username,
     email,
     password: hashedPassword,
   });
+
+  // Generate token
+  const token = generateToken(user._id);
+
+  // Set token in HTTP-only cookie
+  res.cookie("accessToken", token, cookieOptions);
+
+  // Send onboarding email
+  let messageId = null;
+  try {
+    const templatePath = path.join(__dirname, "../template/onboardEmail.hbs");
+    const emailTemplateSource = await fs.readFile(templatePath, "utf-8");
+    const compileTemplate = handlebars.compile(emailTemplateSource);
+
+    const html = compileTemplate({
+      username: user.username,
+      login_url: process.env.CLIENT_URL ? `${process.env.CLIENT_URL}/login` : "http://localhost:5173/login"
+    });
+
+    messageId = await sendEmail({
+      email: user.email,
+      subject: "Welcome to ErrorCode AI!",
+      html: html,
+    });
+  } catch (error) {
+    console.error("Error sending onboarding email:", error);
+    // Continue regardless of email success
+  }
 
   // Send response
   res.status(201).json({
